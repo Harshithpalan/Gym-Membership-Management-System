@@ -142,8 +142,3 @@ This Next.js application is optimized for deployment on [Vercel](https://vercel.
 3. Add the necessary environment variables in the Vercel dashboard.
 4. Deploy automatically.
 
-## 📄 License
-This project is licensed under the MIT License.
-
-## 🤝 Support
-For support and questions, please open an issue in the repository.
