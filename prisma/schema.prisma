@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  TRAINER
+}
+
+enum MembershipStatus {
+  ACTIVE
+  EXPIRED
+  EXPIRING_SOON
+}
+
+enum PaymentStatus {
+  PAID
+  PENDING
+  OVERDUE
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(TRAINER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  membersCreated Member[] @relation("UserMembersCreated")
+}
+
+model Member {
+  id           String            @id @default(cuid())
+  name         String
+  email        String?           @unique
+  phone        String?
+  profileImage String?
+
+  plan         Plan?             @relation(fields: [planId], references: [id])
+  planId       String?
+
+  joinDate     DateTime
+  expiryDate   DateTime
+  status       MembershipStatus  @default(ACTIVE)
+
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  createdBy    User?             @relation("UserMembersCreated", fields: [createdById], references: [id])
+  createdById  String?
+
+  payments     Payment[]
+  attendance   Attendance[]
+  reminders    MembershipReminder[]
+}
+
+model Plan {
+  id           String   @id @default(cuid())
+  name         String
+  durationDays Int
+  price        Float
+
+  members      Member[]
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  member        Member        @relation(fields: [memberId], references: [id])
+  memberId      String
+
+  amount        Float
+  status        PaymentStatus @default(PAID)
+  paidAt        DateTime      @default(now())
+
+  // For revenue comparison between months (YYYY-MM)
+  monthKey      String
+
+  createdAt     DateTime      @default(now())
+
+  receiptNumber String?
+}
+
+model Attendance {
+  id        String   @id @default(cuid())
+  member    Member   @relation(fields: [memberId], references: [id])
+  memberId  String
+
+  date      DateTime
+  present   Boolean  @default(true)
+  viaQr     Boolean  @default(false)
+
+  createdAt DateTime @default(now())
+}
+
+model MembershipReminder {
+  id          String   @id @default(cuid())
+  member      Member   @relation(fields: [memberId], references: [id])
+  memberId    String
+
+  scheduledAt DateTime
+  sentAt      DateTime?
+  daysBefore  Int
+
+  createdAt   DateTime @default(now())
+}
